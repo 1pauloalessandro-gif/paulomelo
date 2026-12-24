@@ -64,7 +64,49 @@ function srcsetAttr(src, widths, sizes, ratio) {
     ' onerror="this.onerror=null;this.removeAttribute(&quot;srcset&quot;)"';
 }
 
+// Deixa a foto de capa com link próprio (index.html#foto=NOME). Carrega as duas
+// capas, porque o link copiado no computador pode ser aberto no celular.
+async function setupHeroViewer() {
+  var heroes = await Promise.all([
+    ['content/hero.json', 'heroSingle'],
+    ['content/hero-desktop.json', 'heroDesktop']
+  ].map(function (h) {
+    return fetchJSON(h[0]).then(
+      function (d) { return d.image_webp ? { wrap: h[1], src: d.image_webp, alt: d.alt || '' } : null; },
+      function () { return null; }
+    );
+  }));
+
+  var slides = '';
+  var names = [];
+  heroes.filter(Boolean).forEach(function (hero) {
+    var name = photoName(hero.src);
+    var wrap = document.getElementById(hero.wrap);
+    if (wrap) {
+      wrap.setAttribute('data-abre-foto', '');
+      wrap.setAttribute('data-foto', name);
+      wrap.setAttribute('role', 'button');
+      wrap.setAttribute('tabindex', '0');
+      wrap.setAttribute('aria-label', 'Ver a foto de capa');
+    }
+    if (names.indexOf(name) !== -1) return;
+    names.push(name);
+    slides += '<div class="lightbox-slide" data-foto="' + name + '">' +
+      '<img src="' + hero.src + '" loading="lazy" alt="' + hero.alt + '"></div>';
+  });
+  if (!slides) return;
+
+  var lightbox = document.createElement('div');
+  lightbox.className = 'lightbox single';
+  lightbox.id = 'lightbox';
+  lightbox.innerHTML = '<button class="lightbox-close" aria-label="Fechar">×</button>' +
+    '<div class="lightbox-track">' + slides + '</div>';
+  document.body.appendChild(lightbox);
+  initLightboxGrid();
+}
+
 async function loadHero() {
+  setupHeroViewer();
   var isMobile = window.matchMedia('(max-width: 760px)').matches;
 
   // ---- Celular: foto ESTÁTICA definida em content/hero.json ----
@@ -295,7 +337,7 @@ async function renderSeriePage(slug) {
         '</span>' : '') +
         '</button>';
       trackHtml += '' +
-        '<div class="lightbox-slide">' +
+        '<div class="lightbox-slide" data-foto="' + photoName(p.image_webp) + '">' +
         '<img src="' + p.image_webp + '" loading="lazy" alt="' + p.title + '">' +
         '<div class="lightbox-caption">' +
         '<p class="num">' + num + '</p>' +
