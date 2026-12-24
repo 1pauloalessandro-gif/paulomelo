@@ -164,9 +164,8 @@ nav a:hover{ color: var(--clay); }
 .series-menu li.menu-group:not(:first-child){ margin-top:0.9rem; }
 .series-index-grid{
   display:grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.5px;
-  background: var(--line);
 }
 .series-card{
   position:relative;
