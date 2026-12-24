@@ -5,15 +5,12 @@
 // que o data.js insere as fotos dinamicamente (banco de dados via CMS).
 //
 // Cada foto tem endereço próprio: pagina.html#foto=NOME-DO-ARQUIVO abre o
-// visualizador nela, e o botão "Copiar link" / "Compartilhar" entrega o endereço.
+// visualizador nela, e a barra de endereço acompanha a foto aberta.
 // O nome (e não a posição) vale mesmo nas séries com ordem sorteada.
 function initLightboxGrid() {
   var grid = document.getElementById('platesGrid');
   var lightbox = document.getElementById('lightbox');
-  if (!lightbox) return;
-  // Série: as fotos da grade. Home: a foto de capa (lightbox "single").
-  var cells = grid ? grid.querySelectorAll('.plate-cell') : document.querySelectorAll('[data-abre-foto]');
-  var single = lightbox.classList.contains('single');
+  if (!grid || !lightbox) return;
 
   var track = lightbox.querySelector('.lightbox-track');
   var countEl = lightbox.querySelector('.lightbox-count');
@@ -68,53 +65,8 @@ function initLightboxGrid() {
     if (photoInAddress()) setAddress('');
   }
 
-  cells.forEach(function (cell, i) {
-    function openCell() {
-      var named = indexOfPhoto(cell.getAttribute('data-foto'));
-      open(named === -1 ? i : named);
-    }
-    cell.addEventListener('click', openCell);
-    if (cell.tagName !== 'BUTTON') {
-      cell.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCell(); }
-      });
-    }
-  });
-
-  // Botão que entrega o link da foto aberta. No celular usa a tela de
-  // compartilhar do aparelho; no computador copia o endereço.
-  var useShare = !!navigator.share && window.matchMedia('(pointer: coarse)').matches;
-  var shareLabel = useShare ? 'Compartilhar' : 'Copiar link';
-  var shareBtn = document.createElement('button');
-  shareBtn.type = 'button';
-  shareBtn.className = 'lightbox-share mono';
-  shareBtn.textContent = shareLabel;
-  lightbox.appendChild(shareBtn);
-
-  shareBtn.addEventListener('click', function () {
-    var url = window.location.origin + window.location.pathname +
-      '#foto=' + encodeURIComponent(photoAt(current));
-    // Alguns navegadores embutidos em apps não deixam copiar nem abrem a caixa
-    // de texto; o link da foto continua na barra de endereço.
-    function showLink() {
-      try {
-        window.prompt('Copie o link desta foto:', url);
-      } catch (e) {
-        shareBtn.textContent = 'Copie o endereço da página';
-        setTimeout(function () { shareBtn.textContent = shareLabel; }, 4000);
-      }
-    }
-    if (useShare) {
-      navigator.share({ url: url }).catch(function (e) {
-        if (e.name !== 'AbortError') showLink(); // AbortError: a pessoa desistiu
-      });
-      return;
-    }
-    if (!navigator.clipboard) { showLink(); return; }
-    navigator.clipboard.writeText(url).then(function () {
-      shareBtn.textContent = 'Link copiado';
-      setTimeout(function () { shareBtn.textContent = shareLabel; }, 2000);
-    }, showLink);
+  grid.querySelectorAll('.plate-cell').forEach(function (cell, i) {
+    cell.addEventListener('click', function () { open(i); });
   });
 
   if (closeBtn) closeBtn.addEventListener('click', close);
@@ -124,14 +76,13 @@ function initLightboxGrid() {
   document.addEventListener('keydown', function (e) {
     if (!lightbox.classList.contains('open')) return;
     if (e.key === 'Escape') close();
-    if (single) return;
     if (e.key === 'ArrowRight') scrollToIndex(current + 1, true);
     if (e.key === 'ArrowLeft') scrollToIndex(current - 1, true);
   });
 
   // Roda do mouse (vertical) também navega lateralmente — trackpad já rola de lado sozinho.
   track.addEventListener('wheel', function (e) {
-    if (!single && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       e.preventDefault();
       track.scrollLeft += e.deltaY;
     }
