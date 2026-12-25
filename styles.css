@@ -281,9 +281,13 @@ nav a:hover{ color: var(--clay); }
 
 @media (max-width: 1050px){ .plates-grid{ gap: 10px; } }
 
-/* Séries sem hierarquia (ordem sorteada): célula quadrada com a foto inteira,
-   assim horizontais e verticais ocupam a mesma área, sem corte */
-.plates-grid.equal .plate-cell{ aspect-ratio: 1/1; background: transparent; }
+/* Séries sem hierarquia (ordem sorteada): célula quadrada com a foto inteira e
+   centralizada. O tamanho de cada uma é definido por sameArea() (data.js), para
+   todas ocuparem a mesma área, sem corte */
+.plates-grid.equal .plate-cell{
+  aspect-ratio: 1/1; background: transparent;
+  display:flex; align-items:center; justify-content:center;
+}
 .plates-grid.equal .plate-cell img{ width:100%; height:100%; object-fit: contain; }
 .lightbox.equal .lightbox-count{ display:none; }
 

@@ -232,6 +232,20 @@ async function renderHomeSeries() {
   if (alvo) alvo.scrollIntoView();
 }
 
+// Grade sem hierarquia: toda foto ocupa a mesma área, sem corte. A referência é
+// a área de uma 16:9 deitada (0,5625 da célula quadrada), a maior que 16:9 e
+// 9:16 conseguem ter; fotos de outros formatos encolhem até esse valor.
+function sameArea(img) {
+  function apply() {
+    var r = img.naturalWidth / img.naturalHeight;
+    if (!r) return; // ainda não carregou
+    img.style.width = Math.min(100, 100 * Math.sqrt(0.5625 * r)) + '%';
+    img.style.height = Math.min(100, 100 * Math.sqrt(0.5625 / r)) + '%';
+  }
+  img.addEventListener('load', apply);
+  apply();
+}
+
 async function renderSeriePage(slug) {
   var data;
   try {
@@ -304,6 +318,7 @@ async function renderSeriePage(slug) {
         '</div></div>';
     });
     grid.innerHTML = gridHtml;
+    if (data.ordem_aleatoria) grid.querySelectorAll('img').forEach(sameArea);
     lightboxTrack.innerHTML = trackHtml;
     if (window.initLightboxGrid) initLightboxGrid();
   }
