@@ -149,28 +149,18 @@ nav a:hover{ color: var(--clay); }
   border-top: 1px solid var(--line);
 }
 .home-label{ font-size:0.8rem; font-weight:400; color: var(--ink-soft); margin:0 0 1.4rem; }
-.project-list{ display:flex; flex-direction:column; gap:2.2rem; padding-bottom:1rem; }
-.project-card{
-  display:grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr);
-  gap:2.2rem; align-items:center; text-decoration:none;
-}
-.project-img{ aspect-ratio: 3/2; overflow:hidden; background: var(--paper-alt); }
-.project-img img{ width:100%; height:100%; object-fit:cover; display:block; filter: saturate(0.92); transition: transform 0.6s ease; }
-.project-img.whole img{ object-fit:contain; }
-.project-card:hover img{ transform: scale(1.025); }
-.project-text h3{ font-size: clamp(1.6rem, 3vw, 2.3rem); margin:0 0 0.8rem; }
-.project-text p{ font-size:1.05rem; line-height:1.7; color: var(--ink-soft); margin:0; max-width: 38ch; }
 .series-menu li.menu-group{ font-size:0.62rem; color: var(--ink-soft); }
 .series-menu li.menu-group:not(:first-child){ margin-top:0.9rem; }
 .series-index-grid{
   display:grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.5px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  padding-bottom:1rem;
 }
 .series-card{
   position:relative;
   background: var(--paper);
-  aspect-ratio: 5/4;
+  aspect-ratio: 3/2;
   overflow:hidden;
   text-decoration:none;
   display:block;
@@ -184,14 +174,14 @@ nav a:hover{ color: var(--clay); }
 .series-card::after{
   content:"";
   position:absolute; inset:0;
-  background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.78) 100%);
 }
 .series-card .label{
-  position:absolute; left:1.6rem; bottom:1.5rem; right:1.6rem;
+  position:absolute; left:1rem; bottom:0.9rem; right:1rem;
   color:#F3EFE4; z-index:2;
 }
-.series-card .label .name{ font-family:"Fraunces", serif; font-weight:400; letter-spacing:0.02em; font-size:1.4rem; margin:0; }
-.series-card .label .meta{ font-size:0.64rem; margin-top:0.4rem; opacity:0.85; }
+.series-card .label .name{ font-family:"Fraunces", serif; font-weight:400; letter-spacing:0.02em; font-size:1.25rem; margin:0; }
+.series-card .label .resumo{ font-size:0.88rem; line-height:1.4; margin:0.25rem 0 0; }
 
 /* ---- Cabeçalho de série (largura cheia, acima da quebra) ---- */
 /* padding-top menor que antes: o nav agora ocupa espaço real no topo da página (não é mais sobreposto) */
@@ -419,8 +409,7 @@ footer .copyright{ margin-top: 3rem; font-size:0.62rem; color: var(--ink-soft); 
 @media (max-width: 760px){
   .hero-desktop{ display:none; }
   .hero-single{ display:block; }
-  .series-index-grid{ grid-template-columns: 1fr; }
-  .project-card{ grid-template-columns: 1fr; gap:1rem; }
+  .series-index-grid{ grid-template-columns: repeat(2, 1fr); }
   .plates-grid{ grid-template-columns: repeat(2, 1fr); }
   .plate-cell .cap{ opacity:1; transform:none; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.62) 100%); }
   .lightbox-arrow{ width:38px; height:38px; font-size:1.1rem; }
@@ -444,3 +433,6 @@ footer .copyright{ margin-top: 3rem; font-size:0.62rem; color: var(--ink-soft); 
 @media (prefers-reduced-motion: reduce){
   html{ scroll-behavior:auto; }
 }
+
+/* Telas estreitas: uma série por linha */
+@media (max-width: 560px){ .series-index-grid{ grid-template-columns: 1fr; } }

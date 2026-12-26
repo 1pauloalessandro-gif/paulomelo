@@ -114,11 +114,6 @@ function seriePageHref(slug) {
   return 'serie-' + slug + '.html';
 }
 
-// Cada série é um "projeto" ou uma "serie" (campo "tipo" no JSON).
-function isProjeto(data) {
-  return data.tipo === 'projeto';
-}
-
 // Todas as séries do índice, na ordem do site (ignora as sem arquivo).
 async function loadAllSeries() {
   var slugs = await loadSeriesOrder();
@@ -131,16 +126,12 @@ async function loadAllSeries() {
   return list.filter(Boolean);
 }
 
-// Menu lateral agrupado em Projetos e Séries
+// Menu lateral com todas as séries
 function menuHtml(list, current) {
-  return [['Projetos', true], ['Séries', false]].map(function (group) {
-    var items = list.filter(function (s) { return isProjeto(s.data) === group[1]; });
-    if (!items.length) return '';
-    return '<li class="menu-group mono">' + group[0] + '</li>' + items.map(function (s, i) {
-      var num = (i + 1) < 10 ? '0' + (i + 1) : '' + (i + 1);
-      var cur = s.slug === current ? ' class="current"' : '';
-      return '<li><a' + cur + ' href="' + seriePageHref(s.slug) + '"><span class="n">' + num + '</span> ' + s.data.title + '</a></li>';
-    }).join('');
+  return '<li class="menu-group mono">Séries</li>' + list.map(function (s, i) {
+    var num = (i + 1) < 10 ? '0' + (i + 1) : '' + (i + 1);
+    var cur = s.slug === current ? ' class="current"' : '';
+    return '<li><a' + cur + ' href="' + seriePageHref(s.slug) + '"><span class="n">' + num + '</span> ' + s.data.title + '</a></li>';
   }).join('');
 }
 
@@ -182,38 +173,20 @@ function coverImg(s, widths, sizes) {
     ' alt="Capa de ' + data.title + '">';
 }
 
-function projectCard(s) {
-  var data = s.data;
-  var resumo = data.resumo || (data.intro || '').split('. ')[0];
-  // capa sorteada aparece inteira, para fotos verticais não serem cortadas
-  return '<a class="project-card" href="' + seriePageHref(s.slug) + '">' +
-    '<div class="project-img' + (data.ordem_aleatoria ? ' whole' : '') + '">' +
-    coverImg(s, [800, 1600, 2400], '(max-width: 760px) 100vw, 780px') +
-    '</div><div class="project-text">' +
-    '<h3 class="display">' + data.title + '</h3>' +
-    (resumo ? '<p>' + resumo + '</p>' : '') +
-    '</div></a>';
-}
-
+// Cartão da home: capa 3:2 com nome e frase sobre a foto
 function serieCard(s) {
   var data = s.data;
-  var count = (data.plates || []).length;
-  var metaParts = [];
-  if (data.local) metaParts.push(data.local);
-  if (data.ano) metaParts.push(data.ano);
-  metaParts.push(count + (count === 1 ? ' imagem' : ' imagens'));
   return '<a class="series-card" href="' + seriePageHref(s.slug) + '">' +
-    coverImg(s, [1600, 2400], '(max-width: 760px) 140vw, 600px') +
+    coverImg(s, [800, 1600, 2400], '(max-width: 560px) 100vw, (max-width: 900px) 50vw, 450px') +
     '<div class="label">' +
     '<p class="name">' + data.title + '</p>' +
-    '<p class="meta mono">' + metaParts.join(' — ') + '</p>' +
+    (data.resumo ? '<p class="resumo">' + data.resumo + '</p>' : '') +
     '</div></a>';
 }
 
 async function renderHomeSeries() {
-  var projects = document.getElementById('projectList');
   var grid = document.querySelector('.series-index-grid');
-  if (!projects || !grid) return;
+  if (!grid) return;
 
   var list = await loadAllSeries();
   if (!list.length) return; // sem dado ainda: mantém o HTML estático como está
@@ -225,8 +198,7 @@ async function renderHomeSeries() {
     s.cover = await pickCover(s.data);
   }));
 
-  projects.innerHTML = list.filter(function (s) { return isProjeto(s.data); }).map(projectCard).join('');
-  grid.innerHTML = list.filter(function (s) { return !isProjeto(s.data); }).map(serieCard).join('');
+  grid.innerHTML = list.map(serieCard).join('');
   // a página cresceu depois de carregar: reposiciona quem chegou por um link #
   var alvo = window.location.hash && document.getElementById(window.location.hash.slice(1));
   if (alvo) alvo.scrollIntoView();
@@ -256,9 +228,6 @@ async function renderSeriePage(slug) {
 
   document.title = data.title + ' — Paulo Melo';
 
-  var kicker = document.querySelector('.series-header .kicker');
-  if (kicker) kicker.textContent = isProjeto(data) ? 'Projeto' : 'Série';
-
   var h1 = document.querySelector('.series-header h1');
   var meta = document.querySelector('.series-header .meta');
   var intro = document.querySelector('.series-header .intro');
@@ -273,7 +242,7 @@ async function renderSeriePage(slug) {
   }
   if (intro && data.intro) intro.textContent = data.intro;
 
-  // Menu lateral com projetos e séries, destacando a página atual
+  // Menu lateral, destacando a página atual
   var menuList = document.querySelector('.series-menu ul');
   var list = await loadAllSeries();
   if (menuList && list.length) menuList.innerHTML = menuHtml(list, slug);
@@ -330,7 +299,7 @@ async function renderSeriePage(slug) {
     var nextAnchor = document.querySelector('.series-pager a[href^="serie-"]');
     if (nextAnchor) {
       nextAnchor.setAttribute('href', seriePageHref(next.slug));
-      nextAnchor.querySelector('.next-label').textContent = isProjeto(next.data) ? 'Próximo projeto ' : 'Próxima série ';
+      nextAnchor.querySelector('.next-label').textContent = 'Próxima série ';
       nextAnchor.querySelector('.next-name').textContent = next.data.title + ' →';
     }
   }
